@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>WebGL - 2D Rectangle Top Left</title>
+    <title> WebGL - 2D Rectangle Top Left </title>
     <link type="text/css" href="style.css" rel="stylesheet" />
 </head>
 <body>
@@ -12,18 +12,21 @@
     <label for="myRange"> Brush Size: </label>
     <input type="range" min="1" max="100" value="50" class="slider" id="myRange">
     <p> Value: <span id="demo"></span></p>
+
+    <label for="brushColor"> Brush Color: </label>
+    <input type="color" id="brushColor" name="color" value="#ff00ff">
 </div>
 
 <div class="canvas-container">
     <canvas id="c"></canvas>
     <button id="clear-canvas" type="button"> Clear Canvas </button>
-    <button id="undo" type="button">Undo</button>
-    <button id="redo" type="button">Redo</button>
+    <button id="undo" type="button"> Undo </button>
+    <button id="redo" type="button"> Redo </button>
 
     <label for="tool"> Tools: </label>
     <select id="tool">
-        <option value="brush">Brush</option>
-        <option value="bucket">Bucket</option>
+        <option value="brush"> Brush </option>
+        <option value="bucket"> Bucket </option>
     </select>
 
 </div>

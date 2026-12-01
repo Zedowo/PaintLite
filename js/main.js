@@ -61,6 +61,8 @@ function main() {
     var undoButton = document.getElementById("undo");
     var redoButton = document.getElementById("redo");
     var currTool = document.getElementById("tool");
+    var colorPick = document.getElementById("brushColor");
+    var color = convertHexToRGB(colorPick.value);
 
     var positions = [
         0, 0,
@@ -100,6 +102,21 @@ function main() {
 
     // -- functions --
 
+    // from stackOverFlow (refer to references)
+    function convertHexToRGB(val){
+        var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(val);
+        return result ? [
+            parseInt(result[1], 16),
+            parseInt(result[2], 16),
+            parseInt(result[3], 16),
+            255
+        ] : null;
+    }
+
+    function changeColor(){
+        color = convertHexToRGB(colorPick.value);
+    }
+
     function getCanvasPosition(event){ //reused between brush and bucket
         var rectangle = canvas.getBoundingClientRect();
         var xDisplace = event.clientX - rectangle.left;
@@ -116,20 +133,23 @@ function main() {
 
         for (var i = 0; i < brushSize; i++){
             for (var j = 0; j < brushSize; j++){
-                setPixel(xCord + j, yCord + i);
+                setPixel(xCord + j, yCord + i, color);
             }
         }
     }
 
-    function setPixel (x, y){
+    function setPixel (x, y, color){
         // check if oob of current fixed drawing space size
         if (x < 0 || x >= artWidth  || y < 0 || y >= artHeight) return;
 
+        if (color === undefined) color = [255, 0, 255, 255];
+        //console.log(color[0], color[1], color[2], color[3]);
+
         var index = (y * artWidth + x) * 4;
-        pixels[index] = 255;
-        pixels[index+1] = 0;
-        pixels[index+2] = 255;
-        pixels[index+3] = 255;
+        pixels[index] = color[0];
+        pixels[index+1] = color[1];
+        pixels[index+2] = color[2];
+        pixels[index+3] = color[3];
     }
 
     function uploadPixels(){
@@ -361,6 +381,8 @@ function main() {
     clearButton.addEventListener("click", clearCanvas);
     undoButton.addEventListener("click", undo);
     redoButton.addEventListener("click", redo);
+
+    colorPick.addEventListener("input", changeColor);
 
     //canvas.addEventListener("pointerdown", paint);
 

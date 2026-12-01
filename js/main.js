@@ -272,20 +272,21 @@ function main() {
             startY < 0 || startY >= artHeight) return;
 
         var startIndex = (startY * artWidth + startX) * 4;
+        // current pixel we're on
         var targetColor = [
             pixels[startIndex],
             pixels[startIndex+1],
             pixels[startIndex+2],
             pixels[startIndex+3]
         ];
-        var fillColor = [255, 0, 255, 255] // CHANGE LATER WHEN YOU DO OTHER COLORS
+        // var fillColor = [255, 0, 255, 255] // CHANGE LATER WHEN YOU DO OTHER COLORS
         var spotsLeft = [];
 
         // clicked color is already fill color, just return
-        if (targetColor[0] === fillColor[0] &&
-            targetColor[1] === fillColor[1] &&
-            targetColor[2] === fillColor[2] &&
-            targetColor[3] === fillColor[3]) {
+        if (targetColor[0] === color[0] &&
+            targetColor[1] === color[1] &&
+            targetColor[2] === color[2] &&
+            targetColor[3] === color[3]) {
             return;
         }
 
@@ -313,12 +314,13 @@ function main() {
 
             var index = (y * artWidth + x) * 4;
 
+            // needs to equal the beginning color we started with, otherwise return
             if (!(pixels[index] === targetColor[0] &&
                 pixels[index+1] === targetColor[1] &&
                 pixels[index+2] === targetColor[2] &&
                 pixels[index+3] === targetColor[3])) return;
 
-            setPixel(x, y);
+            setPixel(x, y, color);
             spotsLeft.push([x, y]);
         }
     }

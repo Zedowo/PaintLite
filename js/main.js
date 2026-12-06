@@ -131,9 +131,12 @@ function main() {
         var xCord = x - Math.floor(brushSize / 2);
         var yCord = y - Math.floor(brushSize / 2);
 
+        var currentColor = color;
+        if (currTool.value === "eraser") currentColor = [255, 255, 255, 255];
+
         for (var i = 0; i < brushSize; i++){
             for (var j = 0; j < brushSize; j++){
-                setPixel(xCord + j, yCord + i, color);
+                setPixel(xCord + j, yCord + i, currentColor);
             }
         }
     }
@@ -341,7 +344,7 @@ function main() {
     function pointerDownEvent(event){
         if (event.button === 2) return; // prevent right click
 
-        if (currTool.value === "brush"){
+        if (currTool.value === "brush" || currTool.value === "eraser"){
             saveHistory();
 
             isDragging = true;

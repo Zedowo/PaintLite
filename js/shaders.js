@@ -1,5 +1,5 @@
 // vertex shader
-var vertexShaderSource = `
+export var vertexShaderSource = `
   attribute vec4 a_position;
   attribute vec2 a_texcord;
   uniform vec2 u_resolution;
@@ -23,7 +23,7 @@ var vertexShaderSource = `
 `;
 
 // fragment shader
-var fragmentShaderSource = `
+export var fragmentShaderSource = `
   precision mediump float;
   uniform sampler2D u_image;
   varying vec2 v_texcord;

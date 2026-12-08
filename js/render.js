@@ -8,6 +8,7 @@ export function createRenderer(canvas, artWidth, artHeight, pixels) {
     }
 
     // Use our boilerplate utils to compile the shaders and link into a program
+    // note: not an error, editor warning; webglUtils is provivded by webgl-utils.js, which is loaded in index.html
     var program = webglUtils.createProgramFromSources(gl, [vertexShaderSource, fragmentShaderSource]);
     // look up where the vertex data needs to go.
     var positionAttributeLocation = gl.getAttribLocation(program, "a_position");

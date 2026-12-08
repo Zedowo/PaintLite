@@ -1,5 +1,6 @@
 "use strict";
 import {createRenderer} from "./render.js";
+import {createRaster} from "./raster.js";
 
 function main() {
     // Get A WebGL context
@@ -28,8 +29,11 @@ function main() {
     var pixels = new Uint8Array(artWidth * artHeight * 4);
     pixels.fill(255);
 
+    // initialize render + raster
     var renderer = createRenderer(canvas, artWidth, artHeight, pixels);
     if (!renderer) return;
+
+    var raster = createRaster(artWidth, artHeight, pixels);
 
     var undoHistory = [];
     var redoHistory = [];
@@ -72,53 +76,25 @@ function main() {
         return [x, y];
     }
 
-    function squareBrush(x, y){
-        var xCord = x - Math.floor(brushSize / 2);
-        var yCord = y - Math.floor(brushSize / 2);
-
-        var currentColor = color;
-        if (currTool.value === "eraser") currentColor = [255, 255, 255, 255];
-
-        for (var i = 0; i < brushSize; i++){
-            for (var j = 0; j < brushSize; j++){
-                setPixel(xCord + j, yCord + i, currentColor);
-            }
-        }
-    }
-
-    function setPixel (x, y, color){
-        // check if oob of current fixed drawing space size
-        if (x < 0 || x >= artWidth  || y < 0 || y >= artHeight) return;
-
-        if (color === undefined) color = [255, 0, 255, 255];
-        //console.log(color[0], color[1], color[2], color[3]);
-
-        var index = (y * artWidth + x) * 4;
-        pixels[index] = color[0];
-        pixels[index+1] = color[1];
-        pixels[index+2] = color[2];
-        pixels[index+3] = color[3];
-    }
-
     function paint(event){
         var point = getCanvasPosition(event);
         var x = point[0];
         var y = point[1];
 
-        if (prevX === null || prevY === null) squareBrush(x, y); // draw if no point to connect to
+        if (prevX === null || prevY === null) raster.squareBrush(x, y, brushSize, color, currTool); // draw if no point to connect to
         else{
             var dx = x - prevX;
             var dy = y - prevY;
             var numSteps = Math.max(Math.abs(dx), Math.abs(dy));
 
-            if (numSteps === 0) squareBrush(x, y); // no movement
+            if (numSteps === 0) raster.squareBrush(x, y, brushSize, color, currTool); // no movement
             else {
                 for (var step = 1; step <= numSteps; step++) {
                     var currProgress = step / numSteps;
                     var brushX = Math.round(prevX + (dx * currProgress)); // interpolation
                     var brushY = Math.round(prevY + (dy * currProgress));
 
-                    squareBrush(brushX, brushY);
+                    raster.squareBrush(brushX, brushY, brushSize, color, currTool);
 
                 }
             }
@@ -216,7 +192,7 @@ function main() {
                 pixels[index+2] === targetColor[2] &&
                 pixels[index+3] === targetColor[3])) return;
 
-            setPixel(x, y, color);
+            raster.setPixel(x, y, color);
             spotsLeft.push([x, y]);
         }
     }

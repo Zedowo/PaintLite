@@ -1,4 +1,9 @@
-import {vertexShaderSource, fragmentShaderSource} from "./shaders.js";
+import {
+    vertexShaderSource,
+    fragmentShaderSource,
+    shapeVertexShaderSource,
+    shapeFragmentShaderSource
+} from "./shaders.js";
 
 export function createRenderer(canvas, artWidth, artHeight, pixels) {
 
@@ -10,21 +15,27 @@ export function createRenderer(canvas, artWidth, artHeight, pixels) {
     // Use our boilerplate utils to compile the shaders and link into a program
     // note: not an error, editor warning; webglUtils is provivded by webgl-utils.js, which is loaded in index.html
     var program = webglUtils.createProgramFromSources(gl, [vertexShaderSource, fragmentShaderSource]);
+    var shapeProgram = webglUtils.createProgramFromSources(gl, [shapeVertexShaderSource, shapeFragmentShaderSource]);
+
     // look up where the vertex data needs to go.
     var positionAttributeLocation = gl.getAttribLocation(program, "a_position");
+    var shapePositionAttributeLocation = gl.getAttribLocation(shapeProgram, "a_position");
 
     // look up uniform locations
     var resolutionUniformLocation = gl.getUniformLocation(program, "u_resolution");
+    var shapeResolutionUniformLocation = gl.getUniformLocation(shapeProgram, "u_resolution");
 
     // look up the shader inputs
     var texcordLocation = gl.getAttribLocation(program, "a_texcord");
     var imgLocation = gl.getUniformLocation(program, "u_image");
+    var shapeColorLocation = gl.getUniformLocation(shapeProgram, "u_color");
 
     //-- buffers --
 
-    // Create a pos + tex buffer
+    // Create a pos + tex + shape buffer
     var positionBuffer = gl.createBuffer();
     var texcordBuffer = gl.createBuffer();
+    var shapeBuffer = gl.createBuffer();
 
     var positions = [
         0, 0,
@@ -70,7 +81,7 @@ export function createRenderer(canvas, artWidth, artHeight, pixels) {
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, artWidth, artHeight, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     }
 
-    function draw(){
+    function draw(shapes){
         webglUtils.resizeCanvasToDisplaySize(gl.canvas);
 
         // Tell WebGL how to convert from clip space to pixels
@@ -101,11 +112,6 @@ export function createRenderer(canvas, artWidth, artHeight, pixels) {
         // set the resolution
         gl.uniform2f(resolutionUniformLocation, gl.canvas.width, gl.canvas.height);
 
-        // draw
-        var primitiveType = gl.TRIANGLES;
-        offset = 0;
-        var count = 6;
-
         gl.enableVertexAttribArray(texcordLocation);
         gl.bindBuffer(gl.ARRAY_BUFFER, texcordBuffer);
         gl.vertexAttribPointer(texcordLocation, 2, gl.FLOAT, false, 0, 0);
@@ -113,7 +119,59 @@ export function createRenderer(canvas, artWidth, artHeight, pixels) {
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.uniform1i(imgLocation, 0);
 
-        gl.drawArrays(primitiveType, offset, count);
+        // draw
+        gl.drawArrays(gl.TRIANGLES, 0, 6); // note: shape, offset, count
+
+        // now draw shapes
+        // order: clear -> draw raster -> draw shapes
+        for (var i = 0; i < shapes.length; i++){
+            if (shapes[i].type === "rectangle") drawRectangle(shapes[i]);
+        }
+    }
+
+    function drawRectangle(shape){
+        var x = shape.x;
+        var y = shape.y;
+        var width = shape.width;
+        var height = shape.height;
+
+        var positions = [
+            x, y,
+            x+width, y,
+            x, y+height,
+            x, y+height,
+            x+width, y,
+            x+width, y+height,
+        ];
+
+        // select shape shader program
+        gl.useProgram(shapeProgram);
+
+        // shape doesn't sample texture
+        gl.disableVertexAttribArray(texcordLocation);
+
+        // bind buffers
+        gl.bindBuffer(gl.ARRAY_BUFFER, shapeBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.DYNAMIC_DRAW); // dynamic = data may change repeatedly (like when shapes move)
+
+        // connect buffer to position attribute
+        gl.enableVertexAttribArray(shapePositionAttributeLocation);
+        gl.vertexAttribPointer(shapePositionAttributeLocation, 2, gl.FLOAT, false, 0, 0); // set buffer settings (how to read)
+
+        // give canvas dimensions
+        gl.uniform2f(shapeResolutionUniformLocation, gl.canvas.width, gl.canvas.height);
+
+        // give color
+        gl.uniform4f(shapeColorLocation,
+            shape.color[0] / 255,
+            shape.color[1] / 255,
+            shape.color[2] / 255,
+            shape.color[3] / 255,
+        ); // note: shader uses 0 -> 1 range
+
+        // draw
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
     }
 
     return {uploadPixels, draw};

@@ -1,7 +1,7 @@
 "use strict";
 import {createRenderer} from "./render.js";
 import {createRaster} from "./raster.js";
-import {createVector} from "./vector";
+import {createVector} from "./vector.js";
 
 function main() {
     // Get A WebGL context

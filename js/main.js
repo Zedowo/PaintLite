@@ -106,8 +106,10 @@ function main() {
         renderer.draw();
     }
 
-    function saveHistory(){
-        undoHistory.push(pixels.slice());
+    // optional argument for state to help with moving bucketFill to raster
+    function saveHistory(state){
+        if (state === undefined) undoHistory.push(pixels.slice());
+        else undoHistory.push(state);
 
         if (undoHistory.length > limit) undoHistory.shift(); // as name implies, shifts over array
         redoHistory.length = 0;
@@ -140,61 +142,15 @@ function main() {
     }
 
     function bucketFill(startX, startY){
-        if (startX < 0 || startX >= artWidth ||
-            startY < 0 || startY >= artHeight) return;
+        var beforeState = pixels.slice();
+        var didChange = raster.bucketFill(startX, startY, color);
 
-        var startIndex = (startY * artWidth + startX) * 4;
-        // current pixel we're on
-        var targetColor = [
-            pixels[startIndex],
-            pixels[startIndex+1],
-            pixels[startIndex+2],
-            pixels[startIndex+3]
-        ];
-        // var fillColor = [255, 0, 255, 255] // CHANGE LATER WHEN YOU DO OTHER COLORS
-        var spotsLeft = [];
-
-        // clicked color is already fill color, just return
-        if (targetColor[0] === color[0] &&
-            targetColor[1] === color[1] &&
-            targetColor[2] === color[2] &&
-            targetColor[3] === color[3]) {
-            return;
-        }
-
-        saveHistory();
-
-        addPixel(startX, startY);
-
-        while (spotsLeft.length > 0){ // go through all possible spots for fill bucket
-            var cords = spotsLeft.pop();
-            var x = cords[0];
-            var y = cords[1];
-
-            addPixel(x+1, y);
-            addPixel(x-1, y);
-            addPixel(x, y+1);
-            addPixel(x, y-1);
-        }
+        // if something did change, save previous state
+        if (didChange === false) return;
+        else saveHistory(beforeState);
 
         renderer.uploadPixels(pixels);
         renderer.draw();
-
-        function addPixel(x, y){
-            if (x < 0 || x >= artWidth ||
-                y < 0 || y >= artHeight) return;
-
-            var index = (y * artWidth + x) * 4;
-
-            // needs to equal the beginning color we started with, otherwise return
-            if (!(pixels[index] === targetColor[0] &&
-                pixels[index+1] === targetColor[1] &&
-                pixels[index+2] === targetColor[2] &&
-                pixels[index+3] === targetColor[3])) return;
-
-            raster.setPixel(x, y, color);
-            spotsLeft.push([x, y]);
-        }
     }
 
     function clearCanvas(){

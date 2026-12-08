@@ -1,6 +1,7 @@
 "use strict";
 import {createRenderer} from "./render.js";
 import {createRaster} from "./raster.js";
+import {createVector} from "./vector";
 
 function main() {
     // Get A WebGL context
@@ -34,6 +35,7 @@ function main() {
     if (!renderer) return;
 
     var raster = createRaster(artWidth, artHeight, pixels);
+    var vector = createVector();
 
     var undoHistory = [];
     var redoHistory = [];
@@ -103,7 +105,7 @@ function main() {
         prevX = x;
         prevY = y;
         renderer.uploadPixels(pixels);
-        renderer.draw();
+        renderer.draw(vector.shapes); // renderer needs to draw the renderer artwork AND the vector shapes above it
     }
 
     // optional argument for state to help with moving bucketFill to raster
@@ -125,7 +127,7 @@ function main() {
         prevY = null;
 
         renderer.uploadPixels(pixels);
-        renderer.draw();
+        renderer.draw(vector.shapes);
     }
 
     function redo(){
@@ -138,7 +140,7 @@ function main() {
         prevY = null;
 
         renderer.uploadPixels(pixels);
-        renderer.draw();
+        renderer.draw(vector.shapes);
     }
 
     function bucketFill(startX, startY){
@@ -150,7 +152,7 @@ function main() {
         else saveHistory(beforeState);
 
         renderer.uploadPixels(pixels);
-        renderer.draw();
+        renderer.draw(vector.shapes);
     }
 
     function clearCanvas(){
@@ -163,8 +165,10 @@ function main() {
         prevY = null;
 
         renderer.uploadPixels(pixels);
-        renderer.draw();
+        renderer.draw(vector.shapes);
     }
+
+    // -- events --
 
     function pointerDownEvent(event){
         if (event.button === 2) return; // prevent right click
@@ -200,9 +204,6 @@ function main() {
         prevY = null;
     }
 
-    // -- events --
-
-
     canvas.addEventListener("pointerdown", pointerDownEvent);
     canvas.addEventListener("pointermove", pointerMoveEvent);
     canvas.addEventListener("pointerup", pointerUpEvent);
@@ -216,7 +217,7 @@ function main() {
 
     //canvas.addEventListener("pointerdown", paint);
 
-    renderer.draw();
+    renderer.draw(vector.shapes);
 }
 
 main();

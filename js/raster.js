@@ -5,7 +5,7 @@ export function createRaster(artWidth, artHeight, pixels){
         var yCord = y - Math.floor(brushSize / 2);
 
         var currentColor = color;
-        if (currTool.value === "eraser") currentColor = [255, 255, 255, 255];
+        if (currTool.value === "eraser") { currentColor = [255, 255, 255, 255]; }
 
         for (var i = 0; i < brushSize; i++){
             for (var j = 0; j < brushSize; j++){
@@ -16,7 +16,7 @@ export function createRaster(artWidth, artHeight, pixels){
 
     function setPixel (x, y, color){
         // check if oob of current fixed drawing space size
-        if (x < 0 || x >= artWidth  || y < 0 || y >= artHeight) return;
+        if (x < 0 || x >= artWidth  || y < 0 || y >= artHeight)  { return; }
 
         if (color === undefined) color = [255, 0, 255, 255];
         //console.log(color[0], color[1], color[2], color[3]);

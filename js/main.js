@@ -24,6 +24,12 @@ function main() {
     var prevX = null;
     var prevY = null;
 
+    // for manipulating rectangle vector
+    var activeRectangle = null;
+    var rectangleStartX = null;
+    var rectangleStartY = null;
+    var rectanglePrevState = null; // for undo / redo
+
     // fixed-size pixel array test
     var artWidth = 512;
     var artHeight = 512;
@@ -32,7 +38,7 @@ function main() {
 
     // initialize render + raster
     var renderer = createRenderer(canvas, artWidth, artHeight, pixels);
-    if (!renderer) return;
+    if (!renderer) { return; }
 
     var raster = createRaster(artWidth, artHeight, pixels);
     var vector = createVector();
@@ -83,13 +89,13 @@ function main() {
         var x = point[0];
         var y = point[1];
 
-        if (prevX === null || prevY === null) raster.squareBrush(x, y, brushSize, color, currTool); // draw if no point to connect to
+        if (prevX === null || prevY === null) { raster.squareBrush(x, y, brushSize, color, currTool); } // draw if no point to connect to
         else{
             var dx = x - prevX;
             var dy = y - prevY;
             var numSteps = Math.max(Math.abs(dx), Math.abs(dy));
 
-            if (numSteps === 0) raster.squareBrush(x, y, brushSize, color, currTool); // no movement
+            if (numSteps === 0) { raster.squareBrush(x, y, brushSize, color, currTool); } // no movement
             else {
                 for (var step = 1; step <= numSteps; step++) {
                     var currProgress = step / numSteps;
@@ -113,8 +119,8 @@ function main() {
         var didChange = raster.bucketFill(startX, startY, color);
 
         // if something did change, save previous state
-        if (didChange === false) return;
-        else saveHistory(beforeState);
+        if (didChange === false) { return; }
+        else { saveHistory(beforeState); }
 
         renderer.uploadPixels(pixels);
         renderer.draw(vector.shapes);
@@ -138,15 +144,15 @@ function main() {
 
     // optional argument for state to help with moving bucketFill to raster
     function saveHistory(state){
-        if (state === undefined) undoHistory.push(getState());
-        else undoHistory.push(state);
+        if (state === undefined) { undoHistory.push(getState()); }
+        else { undoHistory.push(state); }
 
-        if (undoHistory.length > limit) undoHistory.shift(); // as name implies, shifts over array
+        if (undoHistory.length > limit) { undoHistory.shift(); } // as name implies, shifts over array
         redoHistory.length = 0; // starting a difference branch of history
     }
 
     function undo(){
-        if (undoHistory.length === 0) return;
+        if (undoHistory.length === 0) { return; }
 
         redoHistory.push(getState());
 
@@ -162,8 +168,7 @@ function main() {
     }
 
     function redo(){
-        if (redoHistory.length === 0) return;
-
+        if (redoHistory.length === 0) { return; }
         undoHistory.push(getState());
 
         var state = redoHistory.pop(); // grab previous state
@@ -187,7 +192,7 @@ function main() {
     // -- events --
 
     function pointerDownEvent(event){
-        if (event.button === 2) return; // prevent right click
+        if (event.button === 2) { return; } // prevent right click
 
         if (currTool.value === "brush" || currTool.value === "eraser"){
             saveHistory();
@@ -208,10 +213,29 @@ function main() {
             bucketFill(x, y);
         }
 
+        else if (currTool.value === "rectangle"){
+            var point = getCanvasPosition(event);
+            rectangleStartX = point[0];
+            rectangleStartY = point[1];
+            rectanglePrevState = getState();
+            activeRectangle = vector.addRectangle(rectangleStartX, rectangleStartY, color);
+
+            isDragging = true;
+            canvas.setPointerCapture(event.pointerID); // browser keeps sending events from pointer to canvas (even if it moves outside bounds)
+
+            renderer.draw(vector.shapes);
+        }
+
     }
 
     function pointerMoveEvent(event){
-        if (isDragging) paint(event);
+        if (!isDragging) { return; }
+
+        if (activeRectangle !== null){
+            var point = getCanvasPosition(event);
+            vector.updateRectangle(activeRectangle, rectangleStartX, rectangleStartY, point[0], point[1]);
+        }
+        else { paint(event) }
     }
 
     function pointerUpEvent(event){

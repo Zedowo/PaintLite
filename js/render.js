@@ -125,7 +125,7 @@ export function createRenderer(canvas, artWidth, artHeight, pixels) {
         // now draw shapes
         // order: clear -> draw raster -> draw shapes
         for (var i = 0; i < shapes.length; i++){
-            if (shapes[i].type === "rectangle") drawRectangle(shapes[i]);
+            if (shapes[i].type === "rectangle") { drawRectangle(shapes[i]); }
         }
     }
 

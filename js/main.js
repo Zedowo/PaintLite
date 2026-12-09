@@ -108,6 +108,33 @@ function main() {
         renderer.draw(vector.shapes); // renderer needs to draw the renderer artwork AND the vector shapes above it
     }
 
+    function bucketFill(startX, startY){
+        var beforeState = pixels.slice();
+        var didChange = raster.bucketFill(startX, startY, color);
+
+        // if something did change, save previous state
+        if (didChange === false) return;
+        else saveHistory(beforeState);
+
+        renderer.uploadPixels(pixels);
+        renderer.draw(vector.shapes);
+    }
+
+    function clearCanvas(){
+        saveHistory();
+
+        pixels.fill(255);
+
+        isDragging = false;
+        prevX = null
+        prevY = null;
+
+        renderer.uploadPixels(pixels);
+        renderer.draw(vector.shapes);
+    }
+
+    // -- history / state functions --
+
     // optional argument for state to help with moving bucketFill to raster
     function saveHistory(state){
         if (state === undefined) undoHistory.push(pixels.slice());
@@ -143,29 +170,11 @@ function main() {
         renderer.draw(vector.shapes);
     }
 
-    function bucketFill(startX, startY){
-        var beforeState = pixels.slice();
-        var didChange = raster.bucketFill(startX, startY, color);
-
-        // if something did change, save previous state
-        if (didChange === false) return;
-        else saveHistory(beforeState);
-
-        renderer.uploadPixels(pixels);
-        renderer.draw(vector.shapes);
-    }
-
-    function clearCanvas(){
-        saveHistory();
-
-        pixels.fill(255);
-
-        isDragging = false;
-        prevX = null
-        prevY = null;
-
-        renderer.uploadPixels(pixels);
-        renderer.draw(vector.shapes);
+    function getState(){
+        return{
+            pixels: pixels.slice(),
+            shapes: vector.saveShapeState()
+        }
     }
 
     // -- events --

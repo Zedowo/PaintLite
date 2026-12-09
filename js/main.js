@@ -109,7 +109,7 @@ function main() {
     }
 
     function bucketFill(startX, startY){
-        var beforeState = pixels.slice();
+        var beforeState = getState();
         var didChange = raster.bucketFill(startX, startY, color);
 
         // if something did change, save previous state
@@ -124,6 +124,7 @@ function main() {
         saveHistory();
 
         pixels.fill(255);
+        vector.shapes.length = 0;
 
         isDragging = false;
         prevX = null
@@ -137,18 +138,21 @@ function main() {
 
     // optional argument for state to help with moving bucketFill to raster
     function saveHistory(state){
-        if (state === undefined) undoHistory.push(pixels.slice());
+        if (state === undefined) undoHistory.push(getState());
         else undoHistory.push(state);
 
         if (undoHistory.length > limit) undoHistory.shift(); // as name implies, shifts over array
-        redoHistory.length = 0;
+        redoHistory.length = 0; // starting a difference branch of history
     }
 
     function undo(){
         if (undoHistory.length === 0) return;
 
-        redoHistory.push(pixels.slice());
-        pixels.set(undoHistory.pop()); // grab previous state
+        redoHistory.push(getState());
+
+        var state = undoHistory.pop(); // grab previous state
+        pixels.set(state.pixels);
+        vector.restoreState(state.shapes);
 
         prevX = null
         prevY = null;
@@ -160,8 +164,11 @@ function main() {
     function redo(){
         if (redoHistory.length === 0) return;
 
-        undoHistory.push(pixels.slice());
-        pixels.set(redoHistory.pop());
+        undoHistory.push(getState());
+
+        var state = redoHistory.pop(); // grab previous state
+        pixels.set(state.pixels);
+        vector.restoreState(state.shapes);
 
         prevX = null
         prevY = null;

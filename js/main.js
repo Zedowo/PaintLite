@@ -145,6 +145,7 @@ function main() {
         isDragging = false;
         prevX = null
         prevY = null;
+        selectedRectangle = null;
 
         renderer.uploadPixels(pixels);
         renderer.draw(vector.shapes, selectedRectangle);
@@ -172,6 +173,7 @@ function main() {
 
         prevX = null
         prevY = null;
+        selectedRectangle = null;
 
         renderer.uploadPixels(pixels);
         renderer.draw(vector.shapes, selectedRectangle);
@@ -187,6 +189,7 @@ function main() {
 
         prevX = null
         prevY = null;
+        selectedRectangle = null;
 
         renderer.uploadPixels(pixels);
         renderer.draw(vector.shapes, selectedRectangle);

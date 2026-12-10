@@ -221,7 +221,7 @@ function main() {
             activeRectangle = vector.addRectangle(rectangleStartX, rectangleStartY, color);
 
             isDragging = true;
-            canvas.setPointerCapture(event.pointerID); // browser keeps sending events from pointer to canvas (even if it moves outside bounds)
+            canvas.setPointerCapture(event.pointerId); // browser keeps sending events from pointer to canvas (even if it moves outside bounds)
 
             renderer.draw(vector.shapes);
         }
@@ -263,7 +263,7 @@ function main() {
     // if this happens, discard the unfinished rectangle
     function pointerCancelEvent(event){
         if (activeRectangle !== null){
-            vector.restoreState(rectanglePrevState);
+            vector.restoreState(rectanglePrevState.shapes);
 
             activeRectangle = null;
             rectanglePrevState = null;

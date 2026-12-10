@@ -45,6 +45,7 @@ export function createVector(){
         return shapes.map(copyShape);
     }
 
+    // expects shape array
     function restoreState(state){
         shapes.length = 0; // empty
 

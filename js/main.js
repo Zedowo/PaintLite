@@ -326,6 +326,22 @@ function main() {
     // need seperate event for when browser interrupts the drag
     // if this happens, discard the unfinished rectangle
     function pointerCancelEvent(event){
+        isDragging = false;
+        prevX = null; // reset stroke
+        prevY = null;
+
+        if (movingRectangle !== null){
+            vector.restoreState(rectanglePrevState.shapes);
+
+            selectedRectangle = null;
+            movingRectangle = null;
+            movePrevState = null;
+
+            renderer.draw(vector.shapes);
+
+            return;
+        }
+
         if (activeRectangle !== null){
             vector.restoreState(rectanglePrevState.shapes);
 
@@ -335,9 +351,6 @@ function main() {
             renderer.draw(vector.shapes);
         }
 
-        isDragging = false;
-        prevX = null; // reset stroke
-        prevY = null;
     }
 
     canvas.addEventListener("pointerdown", pointerDownEvent);

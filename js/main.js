@@ -279,6 +279,7 @@ function main() {
         if (movingRectangle !== null){
             updateMovingRectangle(event);
             renderer.draw(vector.shapes, selectedRectangle);
+            return;
         }
 
         if (activeRectangle !== null){

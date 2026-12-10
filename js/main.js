@@ -121,7 +121,7 @@ function main() {
         prevX = x;
         prevY = y;
         renderer.uploadPixels(pixels);
-        renderer.draw(vector.shapes); // renderer needs to draw the renderer artwork AND the vector shapes above it
+        renderer.draw(vector.shapes, selectedRectangle); // renderer needs to draw the renderer artwork AND the vector shapes above it
     }
 
     function bucketFill(startX, startY){
@@ -133,7 +133,7 @@ function main() {
         else { saveHistory(beforeState); }
 
         renderer.uploadPixels(pixels);
-        renderer.draw(vector.shapes);
+        renderer.draw(vector.shapes, selectedRectangle);
     }
 
     function clearCanvas(){
@@ -147,7 +147,7 @@ function main() {
         prevY = null;
 
         renderer.uploadPixels(pixels);
-        renderer.draw(vector.shapes);
+        renderer.draw(vector.shapes, selectedRectangle);
     }
 
     // -- history / state functions --
@@ -174,7 +174,7 @@ function main() {
         prevY = null;
 
         renderer.uploadPixels(pixels);
-        renderer.draw(vector.shapes);
+        renderer.draw(vector.shapes, selectedRectangle);
     }
 
     function redo(){
@@ -189,7 +189,7 @@ function main() {
         prevY = null;
 
         renderer.uploadPixels(pixels);
-        renderer.draw(vector.shapes);
+        renderer.draw(vector.shapes, selectedRectangle);
     }
 
     function getState(){
@@ -208,8 +208,8 @@ function main() {
         // otherwise, rectangle would just be moved to where pointer is
         // if: initial rectangle x = 100, pointer x = 150, and pointer moves to 200
         // we move rectangle by 50, NOT by 100
-        activeRectangle.x = point[0] - moveDisplaceX;
-        activeRectangle.y = point[1] - moveDisplaceY;
+        movingRectangle.x = point[0] - moveDisplaceX;
+        movingRectangle.y = point[1] - moveDisplaceY;
     }
 
     function pointerDownEvent(event){
@@ -248,11 +248,11 @@ function main() {
             isDragging = true;
             canvas.setPointerCapture(event.pointerId); // browser keeps sending events from pointer to canvas (even if it moves outside bounds)
 
-            renderer.draw(vector.shapes);
+            renderer.draw(vector.shapes, selectedRectangle);
         }
 
         else if (currTool.value === "select"){
-            var point = getCanvasPosition();
+            var point = getCanvasPosition(event);
             selectedRectangle = vector.findTopRectangle(point[0], point[1]);
 
             if (selectedRectangle !== null){
@@ -268,7 +268,7 @@ function main() {
                 canvas.setPointerCapture(event.pointerId);
             }
 
-            renderer.draw(vector.shapes);
+            renderer.draw(vector.shapes, selectedRectangle);
         }
 
     }
@@ -278,14 +278,14 @@ function main() {
 
         if (movingRectangle !== null){
             updateMovingRectangle(event);
-            renderer.draw(vector.shapes);
+            renderer.draw(vector.shapes, selectedRectangle);
         }
 
         if (activeRectangle !== null){
             var point = getCanvasPosition(event);
             vector.updateRectangle(activeRectangle, rectangleStartX, rectangleStartY, point[0], point[1]);
 
-            renderer.draw(vector.shapes);
+            renderer.draw(vector.shapes, selectedRectangle);
         }
         else { paint(event); }
     }
@@ -303,7 +303,7 @@ function main() {
             movingRectangle = null;
             movePrevState = null;
 
-            renderer.draw(vector.shapes);
+            renderer.draw(vector.shapes, selectedRectangle);
 
             return;
         }
@@ -318,7 +318,7 @@ function main() {
             activeRectangle = null;
             rectanglePrevState = null;
 
-            renderer.draw(vector.shapes);
+            renderer.draw(vector.shapes, selectedRectangle);
         }
 
     }
@@ -337,7 +337,7 @@ function main() {
             movingRectangle = null;
             movePrevState = null;
 
-            renderer.draw(vector.shapes);
+            renderer.draw(vector.shapes, selectedRectangle);
 
             return;
         }
@@ -348,7 +348,7 @@ function main() {
             activeRectangle = null;
             rectanglePrevState = null;
 
-            renderer.draw(vector.shapes);
+            renderer.draw(vector.shapes, selectedRectangle);
         }
 
     }
@@ -366,7 +366,7 @@ function main() {
 
     //canvas.addEventListener("pointerdown", paint);
 
-    renderer.draw(vector.shapes);
+    renderer.draw(vector.shapes, selectedRectangle);
 }
 
 main();

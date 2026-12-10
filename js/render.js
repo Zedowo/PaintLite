@@ -81,7 +81,7 @@ export function createRenderer(canvas, artWidth, artHeight, pixels) {
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, artWidth, artHeight, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     }
 
-    function draw(shapes){
+    function draw(shapes, selectedRectangle){
         webglUtils.resizeCanvasToDisplaySize(gl.canvas);
 
         // Tell WebGL how to convert from clip space to pixels
@@ -128,13 +128,17 @@ export function createRenderer(canvas, artWidth, artHeight, pixels) {
             if (shapes[i].type === "rectangle") { drawRectangle(shapes[i]); }
         }
 
+        if (selectedRectangle !== null){ drawRectangle(selectedRectangle, true); }
+
     }
 
-    function drawRectangle(shape){
+    function drawRectangle(shape, drawOutline){
         var x = shape.x;
         var y = shape.y;
         var width = shape.width;
         var height = shape.height;
+
+        var color = shape.color;
 
         var positions = [
             x, y,
@@ -144,6 +148,16 @@ export function createRenderer(canvas, artWidth, artHeight, pixels) {
             x+width, y,
             x+width, y+height,
         ];
+
+        if (drawOutline){
+            // replace positions with border outline corners
+            positions = [
+                x, y,
+                x + width, y,
+                x, y + height,
+                x + width, y + height
+            ]
+        }
 
         // select shape shader program
         gl.useProgram(shapeProgram);
@@ -162,16 +176,19 @@ export function createRenderer(canvas, artWidth, artHeight, pixels) {
         // give canvas dimensions
         gl.uniform2f(shapeResolutionUniformLocation, gl.canvas.width, gl.canvas.height);
 
+        if (drawOutline) { color = [0, 0, 0, 255]; } // set to black
+
         // give color
         gl.uniform4f(shapeColorLocation,
-            shape.color[0] / 255,
-            shape.color[1] / 255,
-            shape.color[2] / 255,
-            shape.color[3] / 255,
+            color[0] / 255,
+            color[1] / 255,
+            color[2] / 255,
+            color[3] / 255,
         ); // note: shader uses 0 -> 1 range
 
         // draw
-        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        if (drawOutline) { gl.drawArrays(gl.LINE_LOOP, 0, 4); } // black border
+        else { gl.drawArrays(gl.TRIANGLES, 0, 6); } // filled rectangle
 
     }
 

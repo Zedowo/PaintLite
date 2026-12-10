@@ -69,7 +69,7 @@ export function createRaster(artWidth, artHeight, pixels){
 
         function addPixel(x, y){
             if (x < 0 || x >= artWidth ||
-                y < 0 || y >= artHeight) return;
+                y < 0 || y >= artHeight) { return; }
 
             var index = (y * artWidth + x) * 4;
 

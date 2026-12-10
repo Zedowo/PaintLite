@@ -32,6 +32,7 @@ function main() {
 
     // for select + move rectangle
     var selectedRectangle = null;
+    var movingRectangle = null; // identifies which one is actively moving, otherwise we need to check with isDragging + selectedRectangle together
     var movePrevState = null
 
     var startMoveX = 0;
@@ -200,6 +201,17 @@ function main() {
 
     // -- events --
 
+    function updateMovingRectangle(event){
+        var point = getCanvasPosition(event);
+
+        // note: offset maintains the point where we initially grabbed the rectangle
+        // otherwise, rectangle would just be moved to where pointer is
+        // if: initial rectangle x = 100, pointer x = 150, and pointer moves to 200
+        // we move rectangle by 50, NOT by 100
+        activeRectangle.x = point[0] - moveDisplaceX;
+        activeRectangle.y = point[1] - moveDisplaceY;
+    }
+
     function pointerDownEvent(event){
         if (event.button === 2) { return; } // prevent right click
 
@@ -244,16 +256,19 @@ function main() {
             selectedRectangle = vector.findTopRectangle(point[0], point[1]);
 
             if (selectedRectangle !== null){
+                movingRectangle = selectedRectangle;
                 movePrevState = getState();
 
-                startMoveX = selectedRectangle.x;
-                startMoveY = selectedRectangle.y;
+                startMoveX = movingRectangle.x;
+                startMoveY = movingRectangle.y;
                 moveDisplaceX = point[0] - startMoveX;
                 moveDisplaceY = point[1] - startMoveY;
 
                 isDragging = true;
                 canvas.setPointerCapture(event.pointerId);
             }
+
+            renderer.draw(vector.shapes);
         }
 
     }
@@ -261,16 +276,38 @@ function main() {
     function pointerMoveEvent(event){
         if (!isDragging) { return; }
 
+        if (movingRectangle !== null){
+            updateMovingRectangle(event);
+            renderer.draw(vector.shapes);
+        }
+
         if (activeRectangle !== null){
             var point = getCanvasPosition(event);
             vector.updateRectangle(activeRectangle, rectangleStartX, rectangleStartY, point[0], point[1]);
 
             renderer.draw(vector.shapes);
         }
-        else { paint(event) }
+        else { paint(event); }
     }
 
     function pointerUpEvent(event){
+        isDragging = false;
+        prevX = null; // reset stroke
+        prevY = null;
+
+        if (movingRectangle !== null){
+            updateMovingRectangle(event);
+
+            if (movingRectangle.x !== startMoveX || movingRectangle.y !== startMoveY ) { saveHistory(movePrevState); } // don't save if nothing changed
+
+            movingRectangle = null;
+            movePrevState = null;
+
+            renderer.draw(vector.shapes);
+
+            return;
+        }
+
         if (activeRectangle !== null){
             var point = getCanvasPosition(event);
             vector.updateRectangle(activeRectangle, rectangleStartX, rectangleStartY, point[0], point[1]);
@@ -284,9 +321,6 @@ function main() {
             renderer.draw(vector.shapes);
         }
 
-        isDragging = false;
-        prevX = null; // reset stroke
-        prevY = null;
     }
 
     // need seperate event for when browser interrupts the drag

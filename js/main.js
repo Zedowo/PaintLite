@@ -332,7 +332,7 @@ function main() {
         prevY = null;
 
         if (movingRectangle !== null){
-            vector.restoreState(rectanglePrevState.shapes);
+            vector.restoreState(movePrevState.shapes);
 
             selectedRectangle = null;
             movingRectangle = null;

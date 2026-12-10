@@ -32,7 +32,7 @@ export function createVector(){
         for (var i = shapes.length-1; i >= 0; i--) { // go backwards to find top-most
             var currShape = shapes[i];
             if (currShape.type === "rectangle",
-                x >= currShape.x && x <= (currShape.x + currShape.width),
+                x >= currShape.x && x <= (currShape.x + currShape.width) &&
                 y >= currShape.y && y <= (currShape.y + currShape.height)) { return currShape; }
         }
 

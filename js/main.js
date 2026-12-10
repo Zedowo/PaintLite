@@ -217,7 +217,7 @@ function main() {
             var point = getCanvasPosition(event);
             rectangleStartX = point[0];
             rectangleStartY = point[1];
-            rectanglePrevState = getState();
+            rectanglePrevState = getState(); // save between different rectangles
             activeRectangle = vector.addRectangle(rectangleStartX, rectangleStartY, color);
 
             isDragging = true;
@@ -234,11 +234,43 @@ function main() {
         if (activeRectangle !== null){
             var point = getCanvasPosition(event);
             vector.updateRectangle(activeRectangle, rectangleStartX, rectangleStartY, point[0], point[1]);
+
+            renderer.draw(vector.shapes);
         }
         else { paint(event) }
     }
 
     function pointerUpEvent(event){
+        if (activeRectangle !== null){
+            var point = getCanvasPosition(event);
+            vector.updateRectangle(activeRectangle, rectangleStartX, rectangleStartY, point[0], point[1]);
+
+            if (activeRectangle.width === 0 || activeRectangle.height === 0) { vector.restoreState(rectanglePrevState.shapes); } // zero rectangle is discarded
+            else { saveHistory(rectanglePrevState); } // state saved before rectangle creation
+
+            activeRectangle = null;
+            rectanglePrevState = null;
+
+            renderer.draw(vector.shapes);
+        }
+
+        isDragging = false;
+        prevX = null; // reset stroke
+        prevY = null;
+    }
+
+    // need seperate event for when browser interrupts the drag
+    // if this happens, discard the unfinished rectangle
+    function pointerCancelEvent(event){
+        if (activeRectangle !== null){
+            vector.restoreState(rectanglePrevState);
+
+            activeRectangle = null;
+            rectanglePrevState = null;
+
+            renderer.draw(vector.shapes);
+        }
+
         isDragging = false;
         prevX = null; // reset stroke
         prevY = null;
@@ -247,7 +279,7 @@ function main() {
     canvas.addEventListener("pointerdown", pointerDownEvent);
     canvas.addEventListener("pointermove", pointerMoveEvent);
     canvas.addEventListener("pointerup", pointerUpEvent);
-    canvas.addEventListener("pointercancel", pointerUpEvent);
+    canvas.addEventListener("pointercancel", pointerCancelEvent);
 
     clearButton.addEventListener("click", clearCanvas);
     undoButton.addEventListener("click", undo);

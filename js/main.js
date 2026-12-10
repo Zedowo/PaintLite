@@ -30,6 +30,15 @@ function main() {
     var rectangleStartY = null;
     var rectanglePrevState = null; // for undo / redo
 
+    // for select + move rectangle
+    var selectedRectangle = null;
+    var movePrevState = null
+
+    var startMoveX = 0;
+    var startMoveY = 0;
+    var moveDisplaceX = 0;
+    var moveDisplaceY = 0;
+
     // fixed-size pixel array test
     var artWidth = 512;
     var artHeight = 512;
@@ -194,6 +203,10 @@ function main() {
     function pointerDownEvent(event){
         if (event.button === 2) { return; } // prevent right click
 
+        // note: set selectedRectangle to null at the start of using another tool
+        // reference needs to be maintained between the different events
+        if (currTool.value !== "select") { selectedRectangle = null; }
+
         if (currTool.value === "brush" || currTool.value === "eraser"){
             saveHistory();
 
@@ -224,6 +237,23 @@ function main() {
             canvas.setPointerCapture(event.pointerId); // browser keeps sending events from pointer to canvas (even if it moves outside bounds)
 
             renderer.draw(vector.shapes);
+        }
+
+        else if (currTool.value === "select"){
+            var point = getCanvasPosition();
+            selectedRectangle = vector.findTopRectangle(point[0], point[1]);
+
+            if (selectedRectangle !== null){
+                movePrevState = getState();
+
+                startMoveX = selectedRectangle.x;
+                startMoveY = selectedRectangle.y;
+                moveDisplaceX = point[0] - startMoveX;
+                moveDisplaceY = point[1] - startMoveY;
+
+                isDragging = true;
+                canvas.setPointerCapture(event.pointerId);
+            }
         }
 
     }

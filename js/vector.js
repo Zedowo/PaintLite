@@ -28,6 +28,17 @@ export function createVector(){
         rectangle.height = Math.abs(startY - endY);
     }
 
+    function findTopRectangle(x, y){
+        for (var i = shapes.length-1; i >= 0; i--) { // go backwards to find top-most
+            var currShape = shapes[i];
+            if (currShape.type === "rectangle",
+                x >= currShape.x && x <= (currShape.x + currShape.width),
+                y >= currShape.y && y <= (currShape.y + currShape.height)) { return currShape; }
+        }
+
+        return null;
+    }
+
     function copyShape(shape){
         return {
             type: shape.type,
@@ -63,5 +74,5 @@ export function createVector(){
         // note: we have to modify shape directly here to make sure it references the same array as return variable
     }
 
-    return {shapes, saveShapeState, restoreState, addRectangle, updateRectangle};
+    return {shapes, saveShapeState, restoreState, addRectangle, updateRectangle, findTopRectangle};
 }

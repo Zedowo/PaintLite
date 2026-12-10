@@ -16,7 +16,7 @@ export function createRaster(artWidth, artHeight, pixels){
 
     function setPixel (x, y, color){
         // check if oob of current fixed drawing space size
-        if (x < 0 || x >= artWidth  || y < 0 || y >= artHeight)  { return; }
+        if (x < 0 || x >= artWidth  || y < 0 || y >= artHeight) { return; }
 
         if (color === undefined) color = [255, 0, 255, 255];
         //console.log(color[0], color[1], color[2], color[3]);
@@ -31,7 +31,7 @@ export function createRaster(artWidth, artHeight, pixels){
     // true + false statements added to return to signify if changes were made
     function bucketFill(startX, startY, color){
         if (startX < 0 || startX >= artWidth ||
-            startY < 0 || startY >= artHeight) return false;
+            startY < 0 || startY >= artHeight) { return false; }
 
         var startIndex = (startY * artWidth + startX) * 4;
         // current pixel we're on
@@ -77,7 +77,7 @@ export function createRaster(artWidth, artHeight, pixels){
             if (!(pixels[index] === targetColor[0] &&
                 pixels[index+1] === targetColor[1] &&
                 pixels[index+2] === targetColor[2] &&
-                pixels[index+3] === targetColor[3])) return;
+                pixels[index+3] === targetColor[3])) { return; }
 
             setPixel(x, y, color);
             spotsLeft.push([x, y]);

@@ -154,8 +154,8 @@ export function createRenderer(canvas, artWidth, artHeight, pixels) {
             positions = [
                 x, y,
                 x + width, y,
-                x, y + height,
-                x + width, y + height
+                x + width, y + height,
+                x, y + height
             ]
         }
 
